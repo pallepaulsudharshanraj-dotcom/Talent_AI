@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}TalentAI – Event-Driven Talent Extraction Pipeline{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="navbar">
+    <a href="{{ url_for('main.index') }}" class="brand">
+      <span class="brand-badge">TalentAI</span>
+      <span>Extraction Pipeline</span>
+    </a>
+
+    <nav class="nav-links">
+      {% if g.user %}
+        <a href="{{ url_for('main.dashboard') }}">My Resumes</a>
+        {% if g.user.role == 'admin' %}
+          <a href="{{ url_for('main.admin_dashboard') }}">HR Admin Pipeline</a>
+        {% endif %}
+        <a href="{{ url_for('main.architecture') }}">Architecture</a>
+        <span class="role-pill {{ 'role-admin' if g.user.role == 'admin' else 'role-user' }}">
+          {{ g.user.username }} ({{ 'HR Admin' if g.user.role == 'admin' else 'Standard User' }})
+        </span>
+        <form action="{{ url_for('auth.logout') }}" method="post" style="display:inline;">
+          <button type="submit" class="btn btn-secondary btn-sm">Sign Out</button>
+        </form>
+      {% else %}
+        <a href="{{ url_for('auth.login') }}">Sign In</a>
+        <a href="{{ url_for('auth.register') }}">Register</a>
+      {% endif %}
+    </nav>
+  </header>
+
+  <main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-stack">
+          {% for category, message in messages %}
+            <div class="flash flash-{{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

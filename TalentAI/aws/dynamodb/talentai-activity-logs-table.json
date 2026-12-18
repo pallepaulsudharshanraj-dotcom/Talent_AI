@@ -1,0 +1,25 @@
+{
+  "TableName": "TalentAIActivityLogs",
+  "AttributeDefinitions": [
+    { "AttributeName": "id", "AttributeType": "N" },
+    { "AttributeName": "record_type", "AttributeType": "S" },
+    { "AttributeName": "created_at_id", "AttributeType": "S" }
+  ],
+  "KeySchema": [
+    { "AttributeName": "id", "KeyType": "HASH" }
+  ],
+  "GlobalSecondaryIndexes": [
+    {
+      "IndexName": "created-at-index",
+      "KeySchema": [
+        { "AttributeName": "record_type", "KeyType": "HASH" },
+        { "AttributeName": "created_at_id", "KeyType": "RANGE" }
+      ],
+      "Projection": { "ProjectionType": "ALL" }
+    }
+  ],
+  "BillingMode": "PAY_PER_REQUEST",
+  "SSESpecification": {
+    "Enabled": true
+  }
+}

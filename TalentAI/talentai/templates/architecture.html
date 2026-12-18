@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Pipeline Architecture | TalentAI{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Event-Driven Architecture &amp; Cloud Mapping</h1>
+    <p class="subtitle">End-to-end flow from resume upload to multi-format extraction, 24-skill NLP parsing, scoring, logging, and RBAC.</p>
+  </div>
+</div>
+
+<div class="card">
+  <h2>1. Event-Driven Resume Processing Flow</h2>
+  <div class="pipeline-flow">
+    <div class="flow-step">
+      <strong>1. resume.uploaded</strong>
+      Flask validates PDF/DOCX/TXT upload, saves securely with UUID naming, and publishes upload event to the EventBus.
+    </div>
+    <div class="flow-step">
+      <strong>2. text.extracted</strong>
+      <code>PyPDF2</code>, <code>python-docx</code>, or UTF-8 reader extracts normalized text, page count, and word count.
+    </div>
+    <div class="flow-step">
+      <strong>3. profile.parsed</strong>
+      Regex NLP engine extracts candidate name, email, phone number, sections, and matches the 24-skill vocabulary.
+    </div>
+    <div class="flow-step">
+      <strong>4. resume.scored</strong>
+      Scoring model computes Impact (30%), Brevity (20%), Style (25%), Soft Skills (25%), and Overall Talent Score.
+    </div>
+    <div class="flow-step">
+      <strong>5. pipeline.completed</strong>
+      Structured record, stage latencies, and audit logs persist to DB; RBAC exposes results to owner or HR Admin CSV export.
+    </div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h2>2. 24-Skill Technical Vocabulary</h2>
+    <div class="pill-list">
+      {% for s in skill_vocab %}
+        <span class="pill">{{ loop.index }}. {{ s }}</span>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>3. AWS Cloud Deployment Mapping</h2>
+    <ul style="padding-left: 1.2rem; color: var(--text-muted); margin-bottom: 0;">
+      <li><strong>Compute:</strong> Flask + Gunicorn behind Nginx reverse proxy on Amazon EC2 / ECS.</li>
+      <li><strong>Storage:</strong> Local upload store (dev) / Amazon S3 bucket with server-side encryption (prod).</li>
+      <li><strong>Database:</strong> SQLite (local/test) / Amazon RDS PostgreSQL via environment config.</li>
+      <li><strong>IAM &amp; Security:</strong> Least-privilege IAM roles, Werkzeug password hashing, and strict Flask RBAC.</li>
+      <li><strong>Monitoring &amp; Logging:</strong> Stage latency traces in <code>pipeline_events</code> and <code>activity_logs</code> ready for Amazon CloudWatch.</li>
+    </ul>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}{{ resume.candidate_name }} | TalentAI{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>{{ resume.candidate_name }}</h1>
+    <p class="subtitle">
+      {{ resume.original_filename }} ({{ resume.file_format|upper }}, {{ resume.word_count }} words, {{ resume.page_count }} page(s))
+      &bull; Processed in {{ resume.processing_ms }} ms
+    </p>
+  </div>
+  <div style="display: flex; gap: 0.6rem;">
+    {% if g.user.role == 'admin' %}
+      <a href="{{ url_for('main.admin_dashboard') }}" class="btn btn-secondary">Back to Admin Pipeline</a>
+    {% endif %}
+    <a href="{{ url_for('main.dashboard') }}" class="btn btn-secondary">My Resumes</a>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h2>Extracted Candidate Profile</h2>
+    <p><strong>Full Name:</strong> {{ resume.candidate_name }}</p>
+    <p><strong>Email:</strong> {{ resume.candidate_email or 'Not detected' }}</p>
+    <p><strong>Phone:</strong> {{ resume.candidate_phone or 'Not detected' }}</p>
+    <p><strong>Sections Detected:</strong>
+      {% if resume.sections %}
+        {% for sec in resume.sections %}
+          <span class="pill pill-green">{{ sec|title }}</span>
+        {% endfor %}
+      {% else %}
+        <span class="subtitle">None detected</span>
+      {% endif %}
+    </p>
+    <p><strong>Matched Technical Skills ({{ resume.skills|length }} / {{ skill_vocab|length }}):</strong></p>
+    <div class="pill-list">
+      {% if resume.skills %}
+        {% for skill in resume.skills %}
+          <span class="pill">{{ skill }}</span>
+        {% endfor %}
+      {% else %}
+        <span class="subtitle">No vocabulary skills matched.</span>
+      {% endif %}
+    </div>
+    <p style="margin-top: 1rem;"><strong>Soft Skills Detected:</strong></p>
+    <div class="pill-list">
+      {% if resume.soft_skills %}
+        {% for s in resume.soft_skills %}
+          <span class="pill pill-green">{{ s }}</span>
+        {% endfor %}
+      {% else %}
+        <span class="subtitle">No soft skill signals detected.</span>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Multi-Dimensional Talent Score</h2>
+    <div style="margin-bottom: 1.1rem;">
+      <span class="score-badge {{ 'score-high' if resume.overall_score >= 75 else ('score-mid' if resume.overall_score >= 50 else 'score-low') }}" style="font-size: 1.15rem;">
+        Overall Score: {{ resume.overall_score }} / 100
+      </span>
+    </div>
+
+    {% set dims = [
+      ('Impact (30%)', resume.impact_score),
+      ('Brevity (20%)', resume.brevity_score),
+      ('Style (25%)', resume.style_score),
+      ('Soft Skills (25%)', resume.soft_skills_score)
+    ] %}
+    {% for label, val in dims %}
+      <div class="bar-row">
+        <div class="bar-label">
+          <span>{{ label }}</span>
+          <strong>{{ val }} / 100</strong>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width: {{ val }}%;"></div>
+        </div>
+      </div>
+    {% endfor %}
+
+    <h3 style="margin-top: 1.1rem; font-size: 1rem;">Recommendations</h3>
+    <ul style="padding-left: 1.2rem; margin-bottom: 0; color: var(--text-muted);">
+      {% for item in resume.feedback %}
+        <li>{{ item }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Event-Driven Pipeline Execution Trace</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Event Type</th>
+          <th>Pipeline Stage</th>
+          <th>Status</th>
+          <th>Duration</th>
+          <th>Correlation ID</th>
+          <th>Timestamp (UTC)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for ev in events %}
+          <tr>
+            <td><code>{{ ev.event_type }}</code></td>
+            <td>{{ ev.stage }}</td>
+            <td><span class="pill pill-green">{{ ev.status }}</span></td>
+            <td>{{ ev.duration_ms }} ms</td>
+            <td><code>{{ ev.correlation_id[:12] }}...</code></td>
+            <td style="font-size: 0.82rem; color: var(--text-muted);">{{ ev.created_at }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Extracted Resume Text</h2>
+  <div class="raw-text-box">{{ resume.raw_text }}</div>
+</div>
+{% endblock %}

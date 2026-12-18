@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} {{ title }} | TalentAI{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="card" style="text-align: center;">
+    <h1 style="font-size: 2.5rem; margin-bottom: 0.25rem;">{{ code }}</h1>
+    <h2>{{ title }}</h2>
+    <p class="subtitle">{{ message }}</p>
+    <div style="margin-top: 1.25rem;">
+      <a href="{{ url_for('main.index') }}" class="btn btn-primary">Return to Dashboard</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

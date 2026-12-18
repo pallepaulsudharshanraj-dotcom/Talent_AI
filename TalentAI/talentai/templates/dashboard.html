@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}My Resumes | TalentAI{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Candidate Resume Workspace</h1>
+    <p class="subtitle">Upload PDF, DOCX, or TXT resumes to trigger real-time extraction, 24-skill NLP parsing, and 4-dimension scoring.</p>
+  </div>
+  {% if g.user.role == 'admin' %}
+    <a href="{{ url_for('main.admin_dashboard') }}" class="btn btn-secondary">Open HR Admin Pipeline &rarr;</a>
+  {% endif %}
+</div>
+
+<div class="grid-4">
+  <div class="kpi-card">
+    <div class="kpi-label">My Uploaded Resumes</div>
+    <div class="kpi-value">{{ resumes|length }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Average Talent Score</div>
+    <div class="kpi-value">{{ avg_score }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Skill Vocabulary</div>
+    <div class="kpi-value">{{ skill_vocab|length }} skills</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Access Scope</div>
+    <div class="kpi-value" style="font-size: 1.25rem; margin-top: 0.6rem;">
+      {{ 'HR Admin (Global)' if g.user.role == 'admin' else 'Personal Uploads Only' }}
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Upload Resume to Event-Driven Pipeline</h2>
+  <form action="{{ url_for('main.upload_resume') }}" method="post" enctype="multipart/form-data">
+    <div id="upload-zone" class="upload-zone">
+      <p style="margin-top: 0;">Drag &amp; drop a <strong>.pdf</strong>, <strong>.docx</strong>, or <strong>.txt</strong> resume here, or browse below.</p>
+      <input id="resume-input" type="file" name="resume" accept=".pdf,.docx,.txt" required style="max-width: 340px;">
+      <p id="selected-filename" class="subtitle" style="margin-top: 0.5rem;">Max file size: 10 MB</p>
+      <button type="submit" class="btn btn-primary" style="margin-top: 0.75rem;">Run Talent Extraction Pipeline</button>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <h2>My Processed Resumes</h2>
+  {% if resumes %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Candidate</th>
+            <th>File</th>
+            <th>Contact</th>
+            <th>Skills Matched</th>
+            <th>Overall Score</th>
+            <th>Latency</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in resumes %}
+            <tr>
+              <td>
+                <a href="{{ url_for('main.resume_detail', resume_id=r.id) }}"><strong>{{ r.candidate_name }}</strong></a>
+              </td>
+              <td>{{ r.original_filename }} <span class="pill pill-muted">{{ r.file_format|upper }}</span></td>
+              <td>
+                <div style="font-size: 0.82rem;">{{ r.candidate_email or 'No email' }}</div>
+                <div style="font-size: 0.8rem; color: var(--text-muted);">{{ r.candidate_phone or 'No phone' }}</div>
+              </td>
+              <td>
+                <div class="pill-list">
+                  {% for s in r.skills[:5] %}
+                    <span class="pill">{{ s }}</span>
+                  {% endfor %}
+                  {% if r.skills|length > 5 %}
+                    <span class="pill pill-muted">+{{ r.skills|length - 5 }} more</span>
+                  {% endif %}
+                </div>
+              </td>
+              <td>
+                <span class="score-badge {{ 'score-high' if r.overall_score >= 75 else ('score-mid' if r.overall_score >= 50 else 'score-low') }}">
+                  {{ r.overall_score }} / 100
+                </span>
+              </td>
+              <td>{{ r.processing_ms }} ms</td>
+              <td>
+                <a href="{{ url_for('main.resume_detail', resume_id=r.id) }}" class="btn btn-secondary btn-sm">Inspect</a>
+                <form action="{{ url_for('main.delete_resume', resume_id=r.id) }}" method="post" style="display:inline;">
+                  <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Delete this resume?');">Delete</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="subtitle">You have not uploaded any resumes yet. Upload a PDF, DOCX, or TXT file above to start.</p>
+  {% endif %}
+</div>
+{% endblock %}

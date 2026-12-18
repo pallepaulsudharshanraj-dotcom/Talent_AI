@@ -1,0 +1,31 @@
+{
+  "TableName": "TalentAIUsers",
+  "AttributeDefinitions": [
+    { "AttributeName": "id", "AttributeType": "N" },
+    { "AttributeName": "username", "AttributeType": "S" },
+    { "AttributeName": "email", "AttributeType": "S" }
+  ],
+  "KeySchema": [
+    { "AttributeName": "id", "KeyType": "HASH" }
+  ],
+  "GlobalSecondaryIndexes": [
+    {
+      "IndexName": "username-index",
+      "KeySchema": [
+        { "AttributeName": "username", "KeyType": "HASH" }
+      ],
+      "Projection": { "ProjectionType": "ALL" }
+    },
+    {
+      "IndexName": "email-index",
+      "KeySchema": [
+        { "AttributeName": "email", "KeyType": "HASH" }
+      ],
+      "Projection": { "ProjectionType": "ALL" }
+    }
+  ],
+  "BillingMode": "PAY_PER_REQUEST",
+  "SSESpecification": {
+    "Enabled": true
+  }
+}

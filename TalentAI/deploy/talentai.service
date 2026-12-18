@@ -1,0 +1,17 @@
+[Unit]
+Description=TalentAI Gunicorn Application Server
+After=network.target
+
+[Service]
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/talentai
+Environment="TALENTAI_SECRET_KEY=replace-with-strong-secret"
+Environment="TALENTAI_DB_PATH=/opt/talentai/instance/talentai.db"
+Environment="TALENTAI_UPLOAD_FOLDER=/opt/talentai/instance/uploads"
+ExecStart=/opt/talentai/.venv/bin/gunicorn -c /opt/talentai/gunicorn.conf.py wsgi:app
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
